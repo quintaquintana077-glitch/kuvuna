@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KUVUNA – Admin Dashboard</title>
+<style>
+  :root {
+    --verde:   #2E7D32;
+    --verde-l: #4CAF50;
+    --fundo:   #F1F8E9;
+    --card:    #ffffff;
+    --texto:   #1B1B1B;
+    --cinza:   #757575;
+    --border:  #C8E6C9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: var(--fundo); color: var(--texto); }
+
+  /* ── Topo ── */
+  header {
+    background: var(--verde);
+    color: #fff;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.25);
+  }
+  header h1 { font-size: 1.4rem; }
+  header span { font-size: .85rem; opacity: .8; margin-left: auto; }
+
+  /* ── Grid de métricas ── */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+    padding: 24px 32px 0;
+  }
+  .metric-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .metric-card .value { font-size: 2rem; font-weight: 700; color: var(--verde); }
+  .metric-card .label { font-size: .78rem; color: var(--cinza); margin-top: 4px; }
+
+  /* ── Secções ── */
+  .section {
+    margin: 28px 32px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .section h2 {
+    background: var(--verde);
+    color: #fff;
+    padding: 12px 20px;
+    font-size: 1rem;
+  }
+
+  /* ── Tabelas ── */
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  thead { background: #E8F5E9; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid #EEE; text-align: left; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #F9FBE7; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: .75rem;
+    font-weight: 600;
+    background: #C8E6C9;
+    color: var(--verde);
+  }
+  .badge.warn { background: #FFF9C4; color: #F57F17; }
+
+  /* ── Barra de progresso ── */
+  .progress-wrap { padding: 16px 20px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: 6px; }
+  .progress-bar { height: 10px; background: #C8E6C9; border-radius: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--verde-l); border-radius: 6px; transition: width .4s; }
+
+  /* ── Rodapé ── */
+  footer { text-align: center; color: var(--cinza); font-size: .78rem; padding: 20px; }
+
+  @media (max-width: 600px) {
+    .metrics, .section { margin: 12px 14px; }
+    th, td { padding: 8px 10px; font-size: .8rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>🌿</div>
+  <h1>KUVUNA — Admin Dashboard</h1>
+  <span>MVP v1 &nbsp;|&nbsp; {{ now }}</span>
+</header>
+
+<!-- ── Métricas ── -->
+<div class="metrics">
+  <div class="metric-card">
+    <div class="value">{{ metricas.total_users }}</div>
+    <div class="label">Agricultores Cadastrados</div>
+  </div>
+  <div class="metric-card">
+    <div class="value">{{ metricas.users_com_cadastro }}</div>
+    <div class="label">Com Cadastro Completo</div>
+  </div>
+  <div class="metric-card">
+    <div class="value">{{ metricas.total_credit }}</div>
+    <div class="label">Simulações de Crédito</div>
+  </div>
+  <div class="metric-card">
+    <div class="value">{{ metricas.total_products }}</div>
+    <div class="label">Produtos Publicados</div>
+  </div>
+  <div class="metric-card">
+    <div class="value">{{ metricas.active_users }}</div>
+    <div class="label">Ativos (7 dias)</div>
+  </div>
+  <div class="metric-card">
+    <div class="value">{{ metricas.taxa_conclusao }}%</div>
+    <div class="label">Taxa de Conclusão</div>
+  </div>
+</div>
+
+<!-- ── Barra de progresso dos critérios de sucesso ── -->
+<div class="section" style="margin-top:20px;">
+  <h2>📊 Critérios de Sucesso MVP</h2>
+  <div class="progress-wrap">
+
+    <div class="progress-label">
+      <span>≥ 70% completam o fluxo</span>
+      <strong>{{ metricas.taxa_conclusao }}%</strong>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: {{ [metricas.taxa_conclusao, 100]|min }}%"></div>
+    </div>
+    <br>
+
+    {% set pct_credit = ((metricas.total_credit / metricas.total_users * 100) | round(1)) if metricas.total_users > 0 else 0 %}
+    <div class="progress-label">
+      <span>≥ 50% solicitam simulação de crédito</span>
+      <strong>{{ pct_credit }}%</strong>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: {{ [pct_credit, 100]|min }}%"></div>
+    </div>
+    <br>
+
+    {% set pct_prod = ((metricas.total_products / metricas.total_users * 100) | round(1)) if metricas.total_users > 0 else 0 %}
+    <div class="progress-label">
+      <span>≥ 30% publicam produto</span>
+      <strong>{{ pct_prod }}%</strong>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: {{ [pct_prod, 100]|min }}%"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Tabela de agricultores ── -->
+<div class="section">
+  <h2>👨‍🌾 Agricultores Recentes (últimos 20)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Nome</th><th>Telefone</th>
+        <th>Município</th><th>Cultura</th><th>Área (ha)</th><th>Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u, fd in agricultores %}
+      <tr>
+        <td><code>{{ fd.farmer_id if fd else '—' }}</code></td>
+        <td>{{ u.nome }}</td>
+        <td>{{ u.telefone }}</td>
+        <td>{{ fd.municipio if fd else '—' }}</td>
+        <td>{{ fd.cultura.capitalize() if fd else '—' }}</td>
+        <td>{{ fd.area if fd else '—' }}</td>
+        <td>
+          {% if fd %}
+            <span class="badge">Completo</span>
+          {% else %}
+            <span class="badge warn">Pendente</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="text-align:center;color:#999;">Sem agricultores ainda.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- ── Tabela de produtos ── -->
+<div class="section">
+  <h2>🛒 Produtos no Marketplace (últimos 10)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Produto</th><th>Quantidade (kg)</th><th>Preço (Kz/kg)</th>
+        <th>Vendedor</th><th>Telefone</th><th>Data</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in produtos %}
+      <tr>
+        <td>{{ p.produto.capitalize() }}</td>
+        <td>{{ p.quantidade | int }}</td>
+        <td>{{ p.preco | int }}</td>
+        <td>{{ p.user.nome if p.user else '—' }}</td>
+        <td>{{ p.user.telefone if p.user else '—' }}</td>
+        <td>{{ p.created_at.strftime('%d/%m %H:%M') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="text-align:center;color:#999;">Sem produtos ainda.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<footer>
+  KUVUNA MVP v1 &nbsp;·&nbsp; "A KUVUNA não mede sucesso por funcionalidades,
+  mede por quanto o agricultor ganha a mais."
+</footer>
+
+</body>
+</html>
