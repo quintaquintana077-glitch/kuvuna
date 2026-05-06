@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KUVUNA – Simulador WhatsApp</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #111B21;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .phone {
+    width: 100%;
+    max-width: 420px;
+    background: #ECE5DD;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    display: flex;
+    flex-direction: column;
+    height: 90vh;
+    max-height: 780px;
+  }
+
+  /* ── Header ── */
+  .wa-header {
+    background: #1F2C34;
+    color: #fff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .wa-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: #25D366;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .wa-info { flex: 1; }
+  .wa-info strong { display: block; font-size: .95rem; }
+  .wa-info span { font-size: .75rem; color: #8696A0; }
+  .wa-signal { font-size: .7rem; color: #8696A0; }
+
+  /* ── Chat area ── */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 10px;
+    background: #ECE5DD url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8bdb4' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* ── Mensagens ── */
+  .msg { max-width: 82%; padding: 8px 12px; border-radius: 10px; font-size: .88rem; line-height: 1.45; position: relative; word-break: break-word; }
+  .msg .time { font-size: .65rem; color: #8696A0; margin-top: 3px; text-align: right; }
+
+  .msg.bot { background: #fff; align-self: flex-start; border-top-left-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+  .msg.user { background: #D9FDD3; align-self: flex-end; border-top-right-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+
+  /* Formata negrito e itálico estilo WhatsApp */
+  .msg-text b, .msg-text strong { font-weight: 700; }
+  .msg-text em, .msg-text i { font-style: italic; color: #555; }
+
+  /* ── Input ── */
+  .input-area {
+    background: #1F2C34;
+    padding: 10px 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .input-area input {
+    flex: 1;
+    background: #2A3942;
+    border: none;
+    border-radius: 24px;
+    padding: 10px 16px;
+    color: #fff;
+    font-size: .9rem;
+    outline: none;
+  }
+  .input-area input::placeholder { color: #8696A0; }
+  .send-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: #25D366;
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    transition: background .2s;
+    flex-shrink: 0;
+  }
+  .send-btn:hover { background: #1ebe5d; }
+
+  /* ── Quick replies ── */
+  .quick-btns { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: #ECE5DD; }
+  .quick-btns button {
+    background: #fff;
+    border: 1.5px solid #25D366;
+    border-radius: 16px;
+    padding: 5px 12px;
+    font-size: .78rem;
+    cursor: pointer;
+    color: #128C7E;
+    font-weight: 600;
+    transition: all .15s;
+  }
+  .quick-btns button:hover { background: #25D366; color: #fff; }
+
+  /* ── Telefone selector ── */
+  .top-bar {
+    width: 100%;
+    max-width: 420px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .top-bar input {
+    flex: 1;
+    background: #2A3942;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #fff;
+    font-size: .82rem;
+    outline: none;
+  }
+  .top-bar label { color: #8696A0; font-size: .78rem; white-space: nowrap; }
+
+  .typing { display: none; align-self: flex-start; padding: 10px 14px; background: #fff; border-radius: 10px; border-top-left-radius: 2px; }
+  .typing span { display: inline-block; width: 7px; height: 7px; margin: 0 2px; background: #8696A0; border-radius: 50%; animation: bounce .9s infinite; }
+  .typing span:nth-child(2) { animation-delay: .15s; }
+  .typing span:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <label>Telefone:</label>
+  <input id="telefone" value="+244911000001" placeholder="+244...">
+</div>
+
+<div class="phone">
+  <div class="wa-header">
+    <div class="wa-avatar">🌿</div>
+    <div class="wa-info">
+      <strong>KUVUNA</strong>
+      <span id="status-line">online</span>
+    </div>
+    <div class="wa-signal">📶</div>
+  </div>
+
+  <div class="chat-area" id="chat"></div>
+
+  <div class="typing" id="typing"><span></span><span></span><span></span></div>
+
+  <div class="quick-btns">
+    <button onclick="send('menu')">menu</button>
+    <button onclick="send('1')">1 Cadastro</button>
+    <button onclick="send('2')">2 Conselho</button>
+    <button onclick="send('3')">3 Crédito</button>
+    <button onclick="send('4')">4 Vender</button>
+    <button onclick="send('5')">5 Mercado</button>
+  </div>
+
+  <div class="input-area">
+    <input id="msg" placeholder="Escreve uma mensagem..." onkeydown="if(event.key==='Enter') send()">
+    <button class="send-btn" onclick="send()">➤</button>
+  </div>
+</div>
+
+<script>
+  const chat    = document.getElementById('chat');
+  const typing  = document.getElementById('typing');
+  const statusL = document.getElementById('status-line');
+
+  // Detecta base URL automaticamente
+  const BASE = window.location.origin;
+
+  function hora() {
+    return new Date().toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'});
+  }
+
+  // Converte formatação WhatsApp simples em HTML
+  function waFormat(txt) {
+    return txt
+      .replace(/\*(.*?)\*/g, '<strong>$1</strong>')
+      .replace(/_(.*?)_/g, '<em>$1</em>')
+      .replace(/\n/g, '<br>');
+  }
+
+  function addMsg(text, type) {
+    const div = document.createElement('div');
+    div.className = `msg ${type}`;
+    div.innerHTML = `<div class="msg-text">${waFormat(text)}</div><div class="time">${hora()}${type==='user'?' ✓✓':''}</div>`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  async function send(txt) {
+    const input = document.getElementById('msg');
+    const tel   = document.getElementById('telefone').value.trim();
+    const msg   = txt || input.value.trim();
+    if (!msg) return;
+
+    addMsg(msg, 'user');
+    input.value = '';
+
+    // Animação "a escrever..."
+    chat.appendChild(typing);
+    typing.style.display = 'flex';
+    chat.scrollTop = chat.scrollHeight;
+    statusL.textContent = 'a escrever...';
+
+    try {
+      const url = `${BASE}/whatsapp/test?telefone=${encodeURIComponent(tel)}&msg=${encodeURIComponent(msg)}`;
+      const res  = await fetch(url);
+      const data = await res.json();
+      typing.style.display = 'none';
+      statusL.textContent  = 'online';
+      addMsg(data.resposta, 'bot');
+    } catch(e) {
+      typing.style.display = 'none';
+      statusL.textContent  = 'online';
+      addMsg('❌ Erro de ligação ao servidor.', 'bot');
+    }
+  }
+
+  // Mensagem inicial de boas-vindas
+  window.onload = () => {
+    addMsg('👋 Bem-vindo ao simulador KUVUNA!\nEnvie *menu* para começar ou use os botões rápidos abaixo.', 'bot');
+  };
+</script>
+</body>
+</html>

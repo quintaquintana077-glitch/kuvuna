@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KUVUNA – Plataforma Agrícola</title>
+<style>
+  :root {
+    --verde:   #2E7D32;
+    --verde-l: #43A047;
+    --verde-d: #1B5E20;
+    --dourado: #F9A825;
+    --claro:   #F1F8E9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #fff; color: #1B1B1B; }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, var(--verde-d) 0%, var(--verde-l) 100%);
+    color: #fff;
+    padding: 60px 24px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M50 50c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0 5.523-4.477 10-10 10s-10-4.477-10-10 4.477-10 10-10zM10 10c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0 5.523-4.477 10-10 10S0 25.523 0 20s4.477-10 10-10z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero .badge {
+    display: inline-block;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: .78rem;
+    letter-spacing: .5px;
+    margin-bottom: 20px;
+  }
+  .hero h1 { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 800; letter-spacing: -1px; }
+  .hero h1 span { color: var(--dourado); }
+  .hero p { font-size: 1.05rem; opacity: .88; margin: 16px auto 32px; max-width: 480px; line-height: 1.6; }
+
+  .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 13px 28px;
+    border-radius: 30px;
+    font-size: .95rem;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+  .btn-primary { background: var(--dourado); color: #1B1B1B; }
+  .btn-outline  { background: transparent; border: 2px solid rgba(255,255,255,.6); color: #fff; }
+
+  /* ── Módulos ── */
+  .section { padding: 60px 24px; max-width: 900px; margin: 0 auto; }
+  .section h2 { font-size: 1.6rem; font-weight: 800; text-align: center; margin-bottom: 8px; color: var(--verde-d); }
+  .section .sub { text-align: center; color: #666; margin-bottom: 40px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+  .card {
+    background: var(--claro);
+    border: 1.5px solid #C8E6C9;
+    border-radius: 14px;
+    padding: 24px 20px;
+    text-align: center;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(46,125,50,.12); }
+  .card .icon { font-size: 2.2rem; margin-bottom: 12px; }
+  .card h3 { font-size: 1rem; font-weight: 700; color: var(--verde-d); margin-bottom: 6px; }
+  .card p  { font-size: .82rem; color: #555; line-height: 1.5; }
+
+  /* ── Stats ── */
+  .stats-band {
+    background: var(--verde);
+    color: #fff;
+    padding: 40px 24px;
+    text-align: center;
+  }
+  .stats-grid { display: flex; justify-content: center; flex-wrap: wrap; gap: 40px; max-width: 700px; margin: 0 auto; }
+  .stat-item .val { font-size: 2.4rem; font-weight: 800; color: var(--dourado); }
+  .stat-item .lbl { font-size: .82rem; opacity: .85; margin-top: 2px; }
+
+  /* ── Fluxo ── */
+  .flow { display: flex; flex-wrap: wrap; gap: 0; justify-content: center; margin-top: 30px; }
+  .flow-step {
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; flex: 1; min-width: 120px; max-width: 160px;
+    padding: 0 10px;
+    position: relative;
+  }
+  .flow-step:not(:last-child)::after {
+    content: '→';
+    position: absolute; right: -10px; top: 22px;
+    font-size: 1.4rem; color: var(--verde-l);
+  }
+  .flow-circle {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--verde); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; margin-bottom: 8px;
+    box-shadow: 0 3px 10px rgba(46,125,50,.25);
+  }
+  .flow-step span { font-size: .8rem; color: #444; line-height: 1.4; }
+  .flow-step strong { font-size: .88rem; color: var(--verde-d); }
+
+  /* ── CTA final ── */
+  .cta {
+    background: linear-gradient(135deg, var(--verde-d), var(--verde-l));
+    color: #fff;
+    text-align: center;
+    padding: 60px 24px;
+  }
+  .cta h2 { font-size: 1.8rem; margin-bottom: 10px; }
+  .cta p  { opacity: .85; margin-bottom: 28px; }
+
+  /* ── Footer ── */
+  footer { background: #111; color: #888; text-align: center; padding: 20px; font-size: .8rem; }
+
+  @media (max-width: 480px) {
+    .flow-step:not(:last-child)::after { display: none; }
+    .flow-step { min-width: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge">🌿 MVP v1 · Angola</div>
+  <h1>KU<span>VUNA</span></h1>
+  <p>A plataforma que ajuda o pequeno agricultor angolano a produzir melhor, aceder a crédito e vender com mais lucro.</p>
+  <div class="hero-btns">
+    <a href="/simulator" class="btn btn-primary">📱 Testar Bot WhatsApp</a>
+    <a href="/admin/?token=kuvuna-admin-2024" class="btn btn-outline">📊 Dashboard Admin</a>
+  </div>
+</section>
+
+<!-- MÓDULOS -->
+<section class="section">
+  <h2>O que a KUVUNA oferece</h2>
+  <p class="sub">5 módulos integrados, acessíveis via WhatsApp</p>
+  <div class="cards">
+    <div class="card">
+      <div class="icon">📝</div>
+      <h3>Cadastro</h3>
+      <p>Registo rápido com nome, localização, cultura e área cultivada.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🌱</div>
+      <h3>Aconselhamento</h3>
+      <p>Época de plantio, quantidade de sementes e cuidados por cultura.</p>
+    </div>
+    <div class="card">
+      <div class="icon">💰</div>
+      <h3>Crédito</h3>
+      <p>Simulação de microcrédito baseada na área e cultura. Score automático.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🛒</div>
+      <h3>Marketplace</h3>
+      <p>Publica produtos e conecta-se a compradores via WhatsApp.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔔</div>
+      <h3>Alertas</h3>
+      <p>Mensagens sobre chuvas, períodos ideais de plantio e mercado.</p>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-band">
+  <div class="stats-grid">
+    <div class="stat-item"><div class="val">5 min</div><div class="lbl">Para completar o fluxo</div></div>
+    <div class="stat-item"><div class="val">≥70%</div><div class="lbl">Meta de conclusão MVP</div></div>
+    <div class="stat-item"><div class="val">0 Kz</div><div class="lbl">Para o agricultor aceder</div></div>
+    <div class="stat-item"><div class="val">WhatsApp</div><div class="lbl">Canal principal</div></div>
+  </div>
+</div>
+
+<!-- FLUXO -->
+<section class="section">
+  <h2>Como funciona</h2>
+  <p class="sub">Tudo começa com uma mensagem no WhatsApp</p>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-circle">💬</div>
+      <strong>Envia "Olá"</strong>
+      <span>no WhatsApp da KUVUNA</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-circle">📝</div>
+      <strong>Faz o cadastro</strong>
+      <span>nome, local, cultura, área</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-circle">🌱</div>
+      <strong>Recebe conselhos</strong>
+      <span>época, sementes, cuidados</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-circle">💰</div>
+      <strong>Simula crédito</strong>
+      <span>valor estimado em Kz</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-circle">🛒</div>
+      <strong>Vende produtos</strong>
+      <span>conectado a compradores</span>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta">
+  <h2>Experimenta agora</h2>
+  <p>Sem instalação. Sem registo. Só abre o simulador e começa a testar.</p>
+  <a href="/simulator" class="btn btn-primary">📱 Abrir Simulador WhatsApp</a>
+</div>
+
+<footer>
+  KUVUNA MVP v1 · {{ now }} ·
+  <em>"A KUVUNA não mede sucesso por funcionalidades, mede por quanto o agricultor ganha a mais."</em>
+</footer>
+
+</body>
+</html>
