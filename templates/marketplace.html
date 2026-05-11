@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KUVUNA – Mercado Agrícola</title>
+<style>
+  :root {
+    --verde:   #2E7D32;
+    --verde-l: #43A047;
+    --verde-d: #1B5E20;
+    --dourado: #F9A825;
+    --claro:   #F1F8E9;
+    --borda:   #C8E6C9;
+    --cinza:   #757575;
+    --fundo:   #F8FAF8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--fundo); color: #1B1B1B; min-height: 100vh; }
+
+  /* ─── NAV ─── */
+  nav {
+    background: var(--verde-d);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+  .nav-logo { color: #fff; font-weight: 800; font-size: 1.15rem; text-decoration: none; flex-shrink: 0; }
+  .nav-logo span { color: var(--dourado); }
+  .nav-links { display: flex; gap: 4px; margin-left: auto; }
+  .nav-links a {
+    color: rgba(255,255,255,.8);
+    text-decoration: none;
+    font-size: .82rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: background .15s;
+    white-space: nowrap;
+  }
+  .nav-links a:hover, .nav-links a.active { background: rgba(255,255,255,.15); color: #fff; }
+  .nav-menu-btn { display: none; background: none; border: none; color: #fff; font-size: 1.4rem; cursor: pointer; margin-left: auto; }
+
+  /* ─── HERO BANNER ─── */
+  .hero-band {
+    background: linear-gradient(135deg, var(--verde) 0%, var(--verde-l) 100%);
+    color: #fff;
+    padding: 32px 20px 28px;
+    text-align: center;
+  }
+  .hero-band h1 { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 800; }
+  .hero-band p  { opacity: .85; margin-top: 6px; font-size: clamp(.85rem, 2.5vw, 1rem); }
+
+  /* Stats band */
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: clamp(20px, 5vw, 60px);
+    background: var(--verde-d);
+    padding: 14px 20px;
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat .v { font-size: 1.4rem; font-weight: 800; color: var(--dourado); }
+  .stat .l { font-size: .7rem; color: rgba(255,255,255,.7); }
+
+  /* ─── LAYOUT ─── */
+  .page-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* ─── SIDEBAR FILTROS ─── */
+  .sidebar {
+    background: #fff;
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    padding: 20px;
+    position: sticky;
+    top: 76px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  }
+  .sidebar h3 { font-size: .9rem; font-weight: 700; color: var(--verde-d); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+
+  .filter-group { margin-bottom: 20px; }
+  .filter-group label { display: block; font-size: .78rem; font-weight: 600; color: var(--cinza); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .5px; }
+
+  .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1.5px solid var(--borda);
+    background: #fff;
+    font-size: .78rem;
+    cursor: pointer;
+    color: #444;
+    transition: all .15s;
+    font-weight: 500;
+  }
+  .chip:hover { border-color: var(--verde-l); color: var(--verde); }
+  .chip.active { background: var(--verde); border-color: var(--verde); color: #fff; font-weight: 600; }
+
+  .filter-select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid var(--borda);
+    border-radius: 8px;
+    font-size: .85rem;
+    color: #333;
+    background: #fff;
+    outline: none;
+    cursor: pointer;
+  }
+  .filter-select:focus { border-color: var(--verde-l); }
+
+  /* Botão limpar */
+  .btn-clear { width: 100%; padding: 9px; border-radius: 8px; border: 1.5px solid var(--borda); background: #fff; color: var(--cinza); font-size: .82rem; cursor: pointer; margin-top: 4px; transition: all .15s; }
+  .btn-clear:hover { border-color: #e53935; color: #e53935; }
+
+  /* ─── FILTRO MOBILE (dropdown) ─── */
+  .filter-mobile-toggle {
+    display: none;
+    width: 100%;
+    padding: 10px 16px;
+    background: #fff;
+    border: 1.5px solid var(--borda);
+    border-radius: 10px;
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--verde-d);
+    cursor: pointer;
+    margin-bottom: 12px;
+    text-align: left;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ─── ÁREA PRINCIPAL ─── */
+  .main-area {}
+
+  /* Barra de pesquisa */
+  .search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .search-bar input {
+    flex: 1;
+    padding: 10px 16px;
+    border: 1.5px solid var(--borda);
+    border-radius: 10px;
+    font-size: .9rem;
+    outline: none;
+    background: #fff;
+    transition: border-color .15s;
+  }
+  .search-bar input:focus { border-color: var(--verde-l); }
+  .search-bar input::placeholder { color: #aaa; }
+
+  /* Resultado count */
+  .result-info { font-size: .82rem; color: var(--cinza); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .result-info strong { color: var(--verde-d); }
+
+  /* ─── GRID DE PRODUTOS ─── */
+  .produtos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  /* Card de produto */
+  .produto-card {
+    background: #fff;
+    border: 1.5px solid var(--borda);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    transition: transform .2s, box-shadow .2s;
+    display: flex;
+    flex-direction: column;
+  }
+  .produto-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(46,125,50,.12); }
+
+  .card-header {
+    background: linear-gradient(135deg, var(--verde) 0%, var(--verde-l) 100%);
+    padding: 18px 16px 14px;
+    text-align: center;
+    position: relative;
+  }
+  .card-emoji { font-size: 2.2rem; display: block; margin-bottom: 4px; }
+  .card-produto { color: #fff; font-weight: 700; font-size: 1rem; }
+  .card-municipio {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: rgba(0,0,0,.2);
+    color: #fff;
+    font-size: .65rem;
+    padding: 2px 7px;
+    border-radius: 10px;
+  }
+
+  .card-body { padding: 14px 16px; flex: 1; }
+  .card-preco { font-size: 1.5rem; font-weight: 800; color: var(--verde-d); }
+  .card-preco span { font-size: .75rem; font-weight: 500; color: var(--cinza); }
+  .card-qty { font-size: .82rem; color: #555; margin-top: 4px; }
+  .card-qty strong { color: #333; }
+  .card-vendedor { font-size: .78rem; color: var(--cinza); margin-top: 8px; display: flex; align-items: center; gap: 4px; }
+  .card-data { font-size: .7rem; color: #bbb; margin-top: 4px; }
+
+  .card-footer { padding: 12px 16px; border-top: 1px solid #F0F0F0; }
+  .btn-contactar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 9px;
+    background: #25D366;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .15s;
+  }
+  .btn-contactar:hover { background: #1ebe5d; }
+
+  /* ─── EMPTY STATE ─── */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--cinza); grid-column: 1/-1; }
+  .empty-state .icon { font-size: 3.5rem; margin-bottom: 12px; }
+  .empty-state p { font-size: .95rem; }
+  .empty-state small { font-size: .82rem; margin-top: 8px; display: block; }
+
+  /* ─── SKELETON loader ─── */
+  .skeleton { animation: shimmer 1.2s infinite linear; background: linear-gradient(90deg,#eee 25%,#f5f5f5 50%,#eee 75%); background-size: 200% 100%; border-radius: 6px; }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  .sk-card { background:#fff; border:1.5px solid var(--borda); border-radius:14px; overflow:hidden; }
+  .sk-header { height:100px; }
+  .sk-body { padding:14px 16px; }
+  .sk-line { height:14px; margin-bottom:8px; border-radius:4px; }
+  .sk-line.w60 { width:60%; }
+  .sk-line.w80 { width:80%; }
+  .sk-line.w40 { width:40%; }
+
+  /* ─── MODAL CONTACTO ─── */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:200; align-items:center; justify-content:center; padding:16px; }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:#fff; border-radius:16px; padding:28px 24px;
+    max-width:360px; width:100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    animation: popIn .2s ease;
+  }
+  @keyframes popIn { from{transform:scale(.92);opacity:0} to{transform:scale(1);opacity:1} }
+  .modal h3 { font-size:1.1rem; font-weight:800; color:var(--verde-d); margin-bottom:6px; }
+  .modal .prod-info { background:var(--claro); border-radius:8px; padding:12px 14px; margin:14px 0; font-size:.85rem; color:#333; line-height:1.7; }
+  .modal .prod-info strong { color:var(--verde-d); }
+  .modal-btns { display:flex; flex-direction:column; gap:8px; }
+  .btn-wa { display:flex; align-items:center; justify-content:center; gap:8px; padding:12px; background:#25D366; color:#fff; border:none; border-radius:10px; font-size:.9rem; font-weight:700; cursor:pointer; text-decoration:none; transition:background .15s; }
+  .btn-wa:hover { background:#1ebe5d; }
+  .btn-fechar { padding:10px; background:#f5f5f5; border:none; border-radius:10px; font-size:.85rem; cursor:pointer; color:#555; transition:background .15s; }
+  .btn-fechar:hover { background:#eee; }
+
+  /* ─── TOAST ─── */
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:#333; color:#fff; padding:10px 20px; border-radius:20px; font-size:.85rem; z-index:300; transition:transform .3s; pointer-events:none; white-space:nowrap; }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+
+  /* ─── FOOTER ─── */
+  footer { background:#111; color:#888; text-align:center; padding:20px 16px; font-size:.78rem; }
+  footer a { color:var(--verde-l); text-decoration:none; }
+
+  /* ─── RESPONSIVO ─── */
+  @media (max-width: 768px) {
+    .page-wrap { grid-template-columns: 1fr; }
+    .sidebar { position:static; display:none; }
+    .sidebar.open { display:block; }
+    .filter-mobile-toggle { display:flex; }
+    .nav-links { display:none; }
+    .nav-links.open { display:flex; flex-direction:column; position:absolute; top:56px; left:0; right:0; background:var(--verde-d); padding:8px; z-index:99; }
+    .nav-links.open a { padding:10px 16px; }
+    .nav-menu-btn { display:block; margin-left:auto; }
+    .nav-logo { margin-right:0; }
+  }
+  @media (max-width: 480px) {
+    .produtos-grid { grid-template-columns: 1fr 1fr; gap:10px; }
+    .card-preco { font-size:1.2rem; }
+    .stats-row { gap:20px; padding:10px 16px; }
+    .stat .v { font-size:1.1rem; }
+  }
+  @media (max-width: 340px) {
+    .produtos-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo">KU<span>VUNA</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="/">Início</a>
+    <a href="/marketplace" class="active">Mercado</a>
+    <a href="/simulator">Testar Bot</a>
+    <a href="/admin/?token=kuvuna-admin-2024">Admin</a>
+  </div>
+  <button class="nav-menu-btn" onclick="toggleNav()" aria-label="Menu">☰</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero-band">
+  <h1>🛒 Mercado Agrícola KUVUNA</h1>
+  <p>Produtos frescos directamente dos agricultores angolanos</p>
+</div>
+<div class="stats-row" id="statsRow">
+  <div class="stat"><div class="v" id="statProdutos">—</div><div class="l">Produtos</div></div>
+  <div class="stat"><div class="v" id="statFarmers">—</div><div class="l">Agricultores</div></div>
+  <div class="stat"><div class="v" id="statCulturas">—</div><div class="l">Culturas</div></div>
+</div>
+
+<!-- CONTEÚDO -->
+<div class="page-wrap">
+
+  <!-- FILTROS MOBILE TOGGLE -->
+  <div>
+    <button class="filter-mobile-toggle" id="filterToggle" onclick="toggleFilters()">
+      <span>🔍 Filtros</span><span id="filterArrow">▼</span>
+    </button>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <h3>🔍 Filtros</h3>
+
+      <div class="filter-group">
+        <label>Produto</label>
+        <div class="filter-chips" id="chipsCultura">
+          <button class="chip active" data-value="todos" onclick="setFiltro('cultura','todos',this)">Todos</button>
+          <button class="chip" data-value="milho"      onclick="setFiltro('cultura','milho',this)">🌽 Milho</button>
+          <button class="chip" data-value="soja"       onclick="setFiltro('cultura','soja',this)">🫘 Soja</button>
+          <button class="chip" data-value="feijão"     onclick="setFiltro('cultura','feijão',this)">🫘 Feijão</button>
+          <button class="chip" data-value="mandioca"   onclick="setFiltro('cultura','mandioca',this)">🍠 Mandioca</button>
+          <button class="chip" data-value="batata-doce" onclick="setFiltro('cultura','batata-doce',this)">🍠 Batata-doce</button>
+          <button class="chip" data-value="amendoim"   onclick="setFiltro('cultura','amendoim',this)">🥜 Amendoim</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label>Ordenar por</label>
+        <select class="filter-select" id="selectOrdem" onchange="setOrdem(this.value)">
+          <option value="recente">Mais recente</option>
+          <option value="preco_asc">Preço: menor → maior</option>
+          <option value="preco_desc">Preço: maior → menor</option>
+        </select>
+      </div>
+
+      <button class="btn-clear" onclick="limparFiltros()">✕ Limpar filtros</button>
+    </aside>
+  </div>
+
+  <!-- ÁREA PRINCIPAL -->
+  <div class="main-area">
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="🔍 Pesquisar produto ou vendedor..." oninput="pesquisar(this.value)">
+    </div>
+
+    <div class="result-info">
+      <span id="resultCount">A carregar...</span>
+      <span id="lastUpdate" style="font-size:.72rem;color:#bbb;"></span>
+    </div>
+
+    <div class="produtos-grid" id="grid">
+      <!-- Skeletons -->
+      ${[...Array(6)].map(()=>`
+      <div class="sk-card">
+        <div class="sk-header skeleton"></div>
+        <div class="sk-body">
+          <div class="sk-line w60 skeleton"></div>
+          <div class="sk-line w80 skeleton"></div>
+          <div class="sk-line w40 skeleton"></div>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE CONTACTO -->
+<div class="modal-overlay" id="modal" onclick="fecharModal(event)">
+  <div class="modal">
+    <h3>📞 Contactar Vendedor</h3>
+    <div class="prod-info" id="modalInfo"></div>
+    <div class="modal-btns">
+      <a id="btnWA" href="#" target="_blank" class="btn-wa">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Contactar no WhatsApp
+      </a>
+      <button class="btn-fechar" onclick="fecharModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FOOTER -->
+<footer>
+  <p>🌿 KUVUNA · Mercado Agrícola Angola · {{ now }}</p>
+  <p style="margin-top:6px;">
+    <a href="/">Início</a> · <a href="/simulator">Testar Bot WhatsApp</a> · <a href="/admin/?token=kuvuna-admin-2024">Admin</a>
+  </p>
+</footer>
+
+<script>
+// ─── Estado global ────────────────────────────
+let todosOsProdutos = [];
+let filtros = { cultura: 'todos', ordem: 'recente', pesquisa: '' };
+let produtoSeleccionado = null;
+
+// ─── Emojis por produto ───────────────────────
+const EMOJIS = {
+  milho: '🌽', soja: '🫘', feijão: '🫘', feijao: '🫘',
+  mandioca: '🍠', 'batata-doce': '🍠', amendoim: '🥜',
+};
+function emoji(p) { return EMOJIS[p.toLowerCase()] || '🌾'; }
+
+// ─── Esqueletos enquanto carrega ──────────────
+function mostrarSkeletons() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = Array(6).fill(`
+    <div class="sk-card">
+      <div class="sk-header skeleton"></div>
+      <div class="sk-body">
+        <div class="sk-line w60 skeleton" style="height:18px;width:60%;margin-bottom:8px;border-radius:4px;"></div>
+        <div class="sk-line w80 skeleton" style="height:12px;width:80%;margin-bottom:8px;border-radius:4px;"></div>
+        <div class="sk-line w40 skeleton" style="height:12px;width:40%;border-radius:4px;"></div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── Carregar dados ───────────────────────────
+async function carregarProdutos() {
+  mostrarSkeletons();
+  try {
+    const url = `/api/produtos-publicos?cultura=${encodeURIComponent(filtros.cultura)}&ordem=${filtros.ordem}`;
+    const res  = await fetch(url);
+    todosOsProdutos = await res.json();
+    renderizar();
+  } catch(e) {
+    document.getElementById('grid').innerHTML =
+      '<div class="empty-state" style="grid-column:1/-1"><div class="icon">⚠️</div><p>Erro ao carregar produtos.</p><small>Verifica a ligação e tenta de novo.</small></div>';
+  }
+}
+
+async function carregarStats() {
+  try {
+    const res  = await fetch('/api/stats-publicas');
+    const data = await res.json();
+    document.getElementById('statProdutos').textContent  = data.total_produtos;
+    document.getElementById('statFarmers').textContent   = data.total_farmers;
+    document.getElementById('statCulturas').textContent  = Object.keys(data.por_cultura).length;
+  } catch(e) {}
+}
+
+// ─── Renderizar cards ─────────────────────────
+function renderizar() {
+  const pesq = filtros.pesquisa.toLowerCase();
+  const lista = todosOsProdutos.filter(p =>
+    !pesq ||
+    p.produto.toLowerCase().includes(pesq) ||
+    p.vendedor.toLowerCase().includes(pesq) ||
+    (p.municipio||'').toLowerCase().includes(pesq)
+  );
+
+  const count = document.getElementById('resultCount');
+  count.innerHTML = lista.length > 0
+    ? `<strong>${lista.length}</strong> produto${lista.length !== 1 ? 's' : ''} encontrado${lista.length !== 1 ? 's' : ''}`
+    : 'Nenhum produto encontrado';
+
+  document.getElementById('lastUpdate').textContent = 'Actualizado: ' + new Date().toLocaleTimeString('pt-PT');
+
+  const grid = document.getElementById('grid');
+
+  if (lista.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">📭</div>
+        <p>Nenhum produto disponível nesta categoria.</p>
+        <small>Sê o primeiro a publicar via WhatsApp! (Opção 4)</small>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = lista.map(p => `
+    <div class="produto-card" onclick="abrirModal(${p.id})">
+      <div class="card-header">
+        <span class="card-emoji">${emoji(p.produto)}</span>
+        <div class="card-produto">${cap(p.produto)}</div>
+        ${p.municipio && p.municipio !== '—'
+          ? `<div class="card-municipio">📍 ${p.municipio}</div>` : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-preco">${fmt(p.preco)} <span>Kz/kg</span></div>
+        <div class="card-qty">📦 <strong>${fmt(p.quantidade)} kg</strong> disponíveis</div>
+        <div class="card-qty" style="margin-top:4px">💵 Total: <strong>${fmt(p.preco * p.quantidade)} Kz</strong></div>
+        <div class="card-vendedor">👤 ${p.vendedor}</div>
+        <div class="card-data">🕐 ${p.created_at}</div>
+      </div>
+      <div class="card-footer">
+        <div class="btn-contactar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Contactar Vendedor
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── Helpers ──────────────────────────────────
+function fmt(n) { return Number(n).toLocaleString('pt-PT'); }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+// ─── Filtros ──────────────────────────────────
+function setFiltro(tipo, valor, btn) {
+  filtros[tipo] = valor;
+  // Actualiza chips activos
+  document.querySelectorAll(`#chipsCultura .chip`).forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  carregarProdutos();
+}
+
+function setOrdem(valor) {
+  filtros.ordem = valor;
+  carregarProdutos();
+}
+
+function pesquisar(val) {
+  filtros.pesquisa = val;
+  renderizar();
+}
+
+function limparFiltros() {
+  filtros = { cultura: 'todos', ordem: 'recente', pesquisa: '' };
+  document.getElementById('searchInput').value = '';
+  document.getElementById('selectOrdem').value = 'recente';
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  document.querySelector('.chip[data-value="todos"]').classList.add('active');
+  carregarProdutos();
+}
+
+// ─── Modal ────────────────────────────────────
+function abrirModal(id) {
+  const p = todosOsProdutos.find(x => x.id === id);
+  if (!p) return;
+  produtoSeleccionado = p;
+
+  document.getElementById('modalInfo').innerHTML = `
+    <strong>${emoji(p.produto)} ${cap(p.produto)}</strong><br>
+    📦 Quantidade: <strong>${fmt(p.quantidade)} kg</strong><br>
+    💵 Preço: <strong>${fmt(p.preco)} Kz/kg</strong><br>
+    👤 Vendedor: <strong>${p.vendedor}</strong><br>
+    📍 ${p.municipio !== '—' ? p.municipio : 'Localização não disponível'}
+  `;
+
+  const tel = p.telefone.replace(/\D/g,'');
+  const msg = encodeURIComponent(
+    `Olá ${p.vendedor}! Vi o seu anúncio na KUVUNA:\n` +
+    `🌾 ${cap(p.produto)} – ${fmt(p.quantidade)}kg – ${fmt(p.preco)} Kz/kg\n` +
+    `Tenho interesse em comprar. Pode dar mais informações?`
+  );
+  document.getElementById('btnWA').href = `https://wa.me/${tel}?text=${msg}`;
+
+  document.getElementById('modal').classList.add('open');
+}
+
+function fecharModal(e) {
+  if (!e || e.target === document.getElementById('modal')) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+// ─── Nav & filtros mobile ─────────────────────
+function toggleNav() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+
+function toggleFilters() {
+  const sb = document.getElementById('sidebar');
+  const ar = document.getElementById('filterArrow');
+  sb.classList.toggle('open');
+  ar.textContent = sb.classList.contains('open') ? '▲' : '▼';
+}
+
+// ─── Toast ────────────────────────────────────
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── Init ─────────────────────────────────────
+carregarStats();
+carregarProdutos();
+
+// Auto-refresh a cada 30s
+setInterval(() => {
+  carregarProdutos();
+  carregarStats();
+}, 30000);
+</script>
+</body>
+</html>

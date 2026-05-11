@@ -17,9 +17,11 @@ def create_app(config_class=Config):
 
     from routes.whatsapp import whatsapp_bp
     from routes.admin    import admin_bp
+    from routes.public   import public_bp
 
     app.register_blueprint(whatsapp_bp, url_prefix='/whatsapp')
     app.register_blueprint(admin_bp,    url_prefix='/admin')
+    app.register_blueprint(public_bp)
 
     @app.route('/')
     def index():
